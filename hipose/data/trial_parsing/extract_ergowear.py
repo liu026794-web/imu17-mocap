@@ -99,7 +99,7 @@ def get_ergowear_trial_files(ergowear_trial_path):
 
     """
     ergowear_file_paths = [p[0] for p in
-                           sorted([(f, int(re.findall(r'.*/(\d+).txt', f)[0]))
+                           sorted([(f, int(re.findall(r'.*[\\/](\d+)\.txt$', f)[0]))
                                    for f in glob.glob(ergowear_trial_path + "/*.txt")],
                                   key=lambda x: x[1])]
     return ergowear_file_paths

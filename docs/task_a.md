@@ -1,0 +1,35 @@
+# 任务 A · 17 路姿态与关节旋转评价
+
+上游基线为 HIPose `3e966ddbab76345f915e16056efa7e433d0cb70e`。任务 A 的入口在 `imu17/task_a.py`。复用上游的 MT Manager 解析、Madgwick 逐帧更新、静态标定、Xsens 参考转换和 MTwAwinda 骨架。新增代码负责组织 6D/9D 对照、计算局部旋转误差并导出结果。`imu17/show_task_a.py` 读取结果中的 22 个关键点和骨架边，展示两种模式。
+
+## Windows 复现
+
+从项目根目录使用已安装的 `imu17` 环境。若需重建依赖，先安装锁定文件，再对当前目录做 editable 安装：
+
+```powershell
+$imu17Python = 'D:/Miniconda3/envs/imu17/python.exe'
+& $imu17Python -m pip install -r requirements-imu17-win.lock.txt
+& $imu17Python -m pip install --no-deps -e .
+& $imu17Python -m pip check
+& $imu17Python -m imu17.task_a resources/sample_trials/mtwawinda/example_calibration_xsens
+& $imu17Python -m imu17.show_task_a outputs/task_a/example_calibration_xsens.npz --gif outputs/task_a/6d-9d.gif
+```
+
+可以传入多个配对试次目录。每个目录包含 17 个 MT Manager CSV 和一个同步的 Xsens Analyse XLSX，目录名须唯一。默认标定窗口 `--calibration-seconds 5` 对应 60 Hz 下的前 300 帧 N-pose。若片段的静态准备时间不同，应按数据采集协议明确窗口并在两种模式间保持一致。`--output` 指定结果目录。
+
+## 数据怎样流过程序
+
+1. HIPose 按传感器序列号读取并排列数据为 `[帧, 17, 3]`，处理短缺包并应用 MT Manager 的轴符号约定。陀螺输入为 rad/s，加速度为 m/s²，磁场按标定窗口模长归一化。
+2. 两模式共享 HIPose 的默认安装旋转和重力倾角标定。安装方向给出 N-pose 下的方位先验，静态加速度矫正倾角，陀螺零偏取窗口均值。若 (R_{S\leftarrow B}) 把骨段坐标变到传感器坐标，在线观测用 (v_B=R_{S\leftarrow B}^{\mathsf T}v_S) 变换。重力对绕竖直轴的转动不可观。6D 沿用安装方向确定初始航向，9D 用磁场初始化和修正航向。
+3. Madgwick 用陀螺传播四元数并用观测残差梯度修正，形式为 (\dot q=\tfrac12q\otimes[0,\omega]-\beta\widehat{\nabla f})。6D 的标定和每帧更新只使用加速度与陀螺仪。9D 打开磁观测，对有效非零磁向量关闭上游固定模长门控，作为后续抗扰对照。HIPose 输出从骨段到 NWU 世界系的单位四元数，顺序为 `wxyz`。
+4. 正向运动学复用上游 N-pose 骨架。每条边由父关键点加上旋转后的骨向量 (R\,b) 得到子关键点。根固定在原点，骨长取上游默认值。左右肩胛和髋偏移由骨架的虚拟边表示。
+5. 两种模式的估计结束后，才读入参考。Xsens 参考经上游 T-pose 到 N-pose 转换与 23→17 映射。按配对导出的共同起点和采样索引取公共区间，统一跳过标定帧。评价没有估计逐帧配准变换。Xsens 是同类商用参考解算。
+6. 对 16 个非根骨段，用最近的受测父段计算 (R_j=R_p^{\mathsf T}R_c)。误差是 (R_{j,\mathrm{ref}}^{\mathsf T}R_{j,\mathrm{pred}}) 的最短旋转角，单位为度。骨盆无父段，未纳入关节误差；公共世界航向在相对旋转中消去。
+
+`summary.csv` 包含各试次、逐关节及合并结果。合并 Mean/P95 直接对所有帧和关节的误差计算。`*.npz` 保存时间、关键点、预测四元数、逐帧误差及融合耗时。耗时的每帧单位是 17 路融合更新，覆盖标定系下观测变换和融合代码。它与读取、离线评分及骨架渲染分开计量。
+
+## AI 辅助开发记录
+
+Codex 使用 Ponytail 复用上游实现，核对了序列号映射、参考姿势与骨架父子关系。任务 A 的改动放在独立模块。Windows 复现另做两处上游兼容修正，分别处理 Ergowear 文件名路径分隔符和 Qt 的 `QApplication` 导入位置。AHRS 固定到 0.3.1，以兼容 Python 3.9。用已知 30° 旋转、共同世界旋转、四元数符号和骨长验证评分与骨架。
+
+主要局限是 6D 的独立航向漂移，9D 的磁航向偏差，以及默认安装角与实际佩戴之间的偏差。跨受试者结果应保持同一参数配置，并注明该受试者是否参与选择参数。
