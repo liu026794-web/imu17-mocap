@@ -70,6 +70,20 @@ def joint_errors(predicted, reference):
     return np.rad2deg(angle.reshape(-1, len(PARENTS)))
 
 
+def load_reference(trial, data, calibration_frames):
+    """Read the synchronized evaluation-only reference in N-pose coordinates."""
+    xsens = extract_xsens_analyse_data(
+        str(trial), resample_freq=data["freq"], ref_angles="npose",
+        reset_orientation=False, reset_position=False, add_g_vec=False,
+    )
+    end = min(len(data["acc"]), len(xsens["segments_quat"]))
+    if end <= calibration_frames:
+        raise ValueError(f"{trial}: no paired motion frames")
+    # CIP's paired exports share the first sample; retain the common prefix.
+    np.testing.assert_allclose(data["timestamps"][:end], xsens["timestamps"][:end])
+    return map_segs_xsens2mtwawinda(xsens["segments_quat"][calibration_frames:end])
+
+
 def run_trial(trial, output, calibration_seconds):
     data = extract_mtmanager_raw_data(str(trial), sensor_order=SENSOR_ORDER)
     acc, gyr, mag = (data[key] for key in ("acc", "gyr", "mag"))
@@ -88,17 +102,9 @@ def run_trial(trial, output, calibration_seconds):
     }
     skeleton = SkeletonMTwAwinda(ref_angles="npose")
     # Reference is loaded only after both estimates have finished.
-    xsens = extract_xsens_analyse_data(
-        str(trial), resample_freq=frequency, ref_angles="npose",
-        reset_orientation=False, reset_position=False, add_g_vec=False,
-    )
-    end = min(len(acc), len(xsens["segments_quat"]))
-    if end <= calibration_frames:
-        raise ValueError(f"{trial}: no paired motion frames")
-    # CIP's paired exports share the first sample; retain the common prefix.
-    np.testing.assert_allclose(data["timestamps"][:end], xsens["timestamps"][:end])
-    reference = map_segs_xsens2mtwawinda(xsens["segments_quat"][calibration_frames:end])
+    reference = load_reference(trial, data, calibration_frames)
     frames = len(reference)
+    end = calibration_frames + frames
     results = {}
     arrays = dict(time_s=data["timestamps"][calibration_frames:end], frequency_hz=frequency,
                   calibration_frames=calibration_frames, sensor_order=SENSOR_ORDER,

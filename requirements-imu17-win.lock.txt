@@ -23,4 +23,5 @@ scipy==1.13.1
 seaborn==0.13.2
 six==1.17.0
 tzdata==2026.6
+vqf==2.0.1
 zipp==3.23.1
