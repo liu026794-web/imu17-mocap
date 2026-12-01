@@ -1,0 +1,119 @@
+任务A
+1、复现
+cd D:\code\imu17-mocap
+$imu17Python = 'D:\Miniconda3\envs\imu17\python.exe'
+$trial = 'resources/sample_trials/mtwawinda/example_calibration_xsens'
+$demo = 'outputs/task_a/demo'
+
+& $imu17Python -m imu17.task_a $trial --output $demo
+读入数据，用前5秒，约300帧做标定，再用Madgwick 分别跑 6D 和 9D，然后再读参考进行评分
+
+2、演示骨架和结果
+& $imu17Python -m imu17.show_task_a "$demo/example_calibration_xsens.npz"
+
+3、标定时间可修改
+& $imu17Python -m imu17.task_a $trial --calibration-seconds 4 --output outputs/task_a/practice/madgwick_4s
+     
+并播放演示结果
+打开两个不同标定时间的窗口
+cd D:\code\imu17-mocap
+& 'D:\Miniconda3\envs\imu17\python.exe' -m imu17.show_task_a `
+  'outputs/task_a/demo/example_calibration_xsens.npz' `
+  --compare 'outputs/task_a/practice/madgwick_4s/example_calibration_xsens.npz'
+
+4、切换滤波器
+（1）task_a.py的estimate()函数，把fusion_filter_alg="madgwick"改成
+                            fusion_filter_alg="mahony"
+重新计算Mahony 的 6D 和 9D 结果
+cd D:\code\imu17-mocap
+$imu17Python = 'D:\Miniconda3\envs\imu17\python.exe'
+$trial = 'resources/sample_trials/mtwawinda/example_calibration_xsens'
+$mahony = 'outputs/task_a/practice/mahony_5s_live'
+
+& $imu17Python -m imu17.task_a $trial --calibration-seconds 5 --output $mahony
+播放骨架动画
+& $imu17Python -m imu17.show_task_a "$mahony/example_calibration_xsens.npz"
+同步对比 Madgwick 和 Mahony
+& $imu17Python -m imu17.show_task_a `
+  'outputs/task_a/demo/example_calibration_xsens.npz' `
+  --compare "$mahony/example_calibration_xsens.npz"
+
+
+5、复现失败案例
+& $imu17Python -m imu17.task_a data/cip/subject00_task_rep1 --output outputs/task_a/practice/failure_subject00
+& $imu17Python -m imu17.show_task_a 'outputs/task_a/practice/failure_subject00/subject00_task_rep1.npz'
+
+
+任务B
+1、复现
+Set-Location 'D:\code\imu17-mocap'
+$imu17Python = 'D:\Miniconda3\envs\imu17\python.exe'
+$taskBDemo = 'outputs/task_b/practice/live_seed17'
+
+& $imu17Python -m imu17.task_b data/cip/subject00_task_rep1 --seeds 17 --output $taskBDemo
+
+2、画图并演示
+& $imu17Python -m imu17.plot_task_b "$taskBDemo/subject00_task_rep1_direction_17.npz" "$taskBDemo/direction_17.png"
+Invoke-Item "$taskBDemo/direction_17.png"
+
+3、改随机种子
+Set-Location 'D:\code\imu17-mocap'
+$imu17Python = 'D:\Miniconda3\envs\imu17\python.exe'
+$out = 'outputs/task_b/practice/seed42'
+
+& $imu17Python -m imu17.task_b data/cip/subject00_task_rep1 --seeds 42 --output $out
+
+画图并演示
+& $imu17Python -m imu17.plot_task_b "$out/subject00_task_rep1_direction_42.npz" "$out/direction_42.png"
+Invoke-Item "$out/direction_42.png"
+
+4、指定受扰的IMU
+Set-Location 'D:\code\imu17-mocap'
+$imu17Python = 'D:\Miniconda3\envs\imu17\python.exe'
+$out = 'outputs/task_b/practice/seed17_custom_imus'
+
+& $imu17Python -m imu17.task_b data/cip/subject00_task_rep1 --seeds 17 --imus right_forearm left_hand right_foot --output $out
+
+画图并演示
+& $imu17Python -m imu17.plot_task_b "$out/subject00_task_rep1_direction_17.npz" "$out/direction_17.png"
+Invoke-Item "$out/direction_17.png"
+
+任务C
+1、复现
+Set-Location 'D:\code\imu17-mocap'
+$imu17Python = 'D:\Miniconda3\envs\imu17\python.exe'
+$outC = 'outputs/task_c/practice/two_trials_demo'
+
+& $imu17Python -m imu17.task_c data/cip/subject00_circuit_rep1 data/cip/subject01_circuit_rep1 --coast-xy --coast-seconds 0.30 --foot-zupt --output $outC
+
+$starts = @{ subject00 = 70; subject01 = 63.43 }
+foreach ($subject in 'subject00', 'subject01') {
+    $result = "$outC/${subject}_circuit_rep1.npz"
+    $start = $starts[$subject]
+
+    & $imu17Python -m imu17.plot_task_c $result "$outC/$subject-trajectory.png"
+    & $imu17Python -m imu17.plot_task_c $result "$outC/$subject-main.gif" --start $start --seconds 8
+    & $imu17Python -m imu17.plot_task_c $result "$outC/$subject-zupt.gif" --start $start --seconds 8 --zupt-comparison
+}
+
+2、画图并演示
+Invoke-Item "$outC/subject00-trajectory.png"
+Invoke-Item "$outC/subject00-main.gif"
+Invoke-Item "$outC/subject00-zupt.gif"
+
+3、单脚实验
+Set-Location 'D:\code\imu17-mocap'
+$imu17Python = 'D:\Miniconda3\envs\imu17\python.exe'
+$outShoe = 'outputs/task_c/practice/single_foot_windows'
+$shoe = '2017-11-22-11-22-03'
+
+& $imu17Python -m imu17.task_c --pyshoe "data/pyshoe/$shoe.mat" --pyshoe-window 0.04 --output $outShoe
+
+& $imu17Python -m imu17.plot_task_c "$outShoe/$shoe.npz" "$outShoe/$shoe-off-on.png"
+& $imu17Python -m imu17.plot_task_c "$outShoe/$shoe.npz" "$outShoe/$shoe-windows.png" --pyshoe-windows
+
+Invoke-Item "$outShoe/$shoe-off-on.png"
+Invoke-Item "$outShoe/$shoe-windows.png"
+要复现 11 月 22 日，把 $shoe 改成 '2017-11-22-11-22-03'
+                                 '2017-11-27-11-13-10' 
+
