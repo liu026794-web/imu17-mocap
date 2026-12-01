@@ -1,0 +1,52 @@
+[
+  {
+    "trial": "subject00_task_rep1",
+    "kind": "norm",
+    "seed": 17,
+    "start_frame": 3109,
+    "stop_frame_exclusive": 3854,
+    "time_s": 51.81666666666667,
+    "duration_s": 12.416666666666666,
+    "imu_indices": [
+      2,
+      7
+    ],
+    "imu_names": [
+      "head",
+      "left_shoulder"
+    ],
+    "imu_serials": [
+      "00B45C29",
+      "00B45C25"
+    ],
+    "strength": [
+      1.820847964998563,
+      1.7289651781370612
+    ]
+  },
+  {
+    "trial": "subject00_task_rep1",
+    "kind": "direction",
+    "seed": 17,
+    "start_frame": 3109,
+    "stop_frame_exclusive": 3854,
+    "time_s": 51.81666666666667,
+    "duration_s": 12.416666666666666,
+    "imu_indices": [
+      2,
+      7
+    ],
+    "imu_names": [
+      "head",
+      "left_shoulder"
+    ],
+    "imu_serials": [
+      "00B45C29",
+      "00B45C25"
+    ],
+    "strength": [
+      94.72319766657085,
+      88.59767854247073
+    ]
+  }
+]
