@@ -2,13 +2,13 @@
 
 ## 如何运行
 
-在仓库根目录使用现有的 `imu17` 环境。任务 B 新增官方 VQF 2.0.1，版本已加入环境锁定文件。数据与任务 A 共用。
+在仓库根目录使用现有的 `imu17` 环境。外部算法对照使用官方 VQF 2.0.1 和 x-io Fusion（`imufusion` 1.3.3），两个版本均已加入环境锁定文件。数据与任务 A 共用。
 
 ```powershell
 $imu17Python = 'D:/Miniconda3/envs/imu17/python.exe'
 & $imu17Python -m pip install -r requirements-imu17-win.lock.txt
-& $imu17Python -m imu17.task_b resources/sample_trials/mtwawinda/example_calibration_xsens data/cip/subject00_task_rep1 data/cip/subject01_task_rep1
-& $imu17Python -m imu17.plot_task_b outputs/task_b/subject00_task_rep1_direction_17.npz outputs/task_b/recovery.png
+& $imu17Python -m imu17.task_b resources/sample_trials/mtwawinda/example_calibration_xsens data/cip/subject00_task_rep1 data/cip/subject01_task_rep1 --output outputs/task_b/experiments/fusion
+& $imu17Python -m imu17.plot_task_b outputs/task_b/experiments/fusion/subject00_task_rep1_direction_17.npz outputs/task_b/experiments/fusion/recovery.png
 & $imu17Python -m unittest discover -s test -p 'test_task_*.py'
 ```
 
@@ -26,9 +26,10 @@ $imu17Python = 'D:/Miniconda3/envs/imu17/python.exe'
 
 - 每个试次使用种子 17、42、91。每个种子随机抽 2–4 颗 IMU 和 5–15 秒干扰区间，留出至少 2 秒干扰前区间与 4 秒恢复区间。短试次按可用时长限制最大窗口。两类扰动共用本次抽取的传感器和起止帧。模长扰动按固定倍数 1.6–2.2 缩放，方向扰动在保持每帧原模长的条件下转动 80–120°。校准窗口原样保留。注入标签仅用于离线评分。
 - 6D、9D 复用任务 A 的实现。9D 对磁向量做归一化，因此纯正倍数缩放通常不会改变它的结果。VQF 在共享安装标定的输入上按样本调用在线 API，开启原版磁干扰抑制，使用相同的 5 秒静态段进行启动。VQF 加速度采用正的静止比力，轴约定差异中的公共世界旋转在局部关节评价中抵消。[VQF 官方文档](https://vqf.readthedocs.io/en/stable/ref_cython.html)
+- Fusion 为 17 路 IMU 各运行一个官方 AHRS，采用 NWU，与 VQF 共用骨段标定及 5 秒未注入的启动段。加速度换算为 g，陀螺换算为度/秒。同一个配置用于三个试次，采用官方高级示例的增益 0.5、陀螺量程 2000°/s、加速度拒绝阈值 10°、磁拒绝阈值 10°、恢复超时设置 5 s。磁拒绝依据水平航向残差。恢复超时参与持续异常的计数逻辑，具体触发时刻随观测变化。[Fusion 官方示例](https://github.com/xioTechnologies/Fusion/blob/main/Examples/Python/advanced_example.py)
 - 四项消融分别只用模长、只用方向、将恢复改为立即恢复、关闭两项可信度。其余校正参数相同。关闭两项可信度时仍保留零向量和近竖直向量的可观测性保护。
 - `per_run.csv` 给出每个试次、种子、时段的 Mean/P95。`pooled.csv` 合并原始关节样本，报告相对同条件 9D 的 Mean 改善率。`all` 为 16 个局部关节，`affected` 为父段或子段受到注入的关节。无注入的完整试次单独作为干净对照。`injections.json` 记录传感器、窗口、倍数和角度。`*.npz` 保存逐帧局部误差、各 IMU 可信度和航向修正量。
-- `timing.csv` 测量 17 路处理时间，自研方法计入 6D 与校正两段，VQF 计入校准系下的逐帧输入变换与滤波。计时范围不含文件读取、参考评价或绘图。基线 6D 在同一试次的各场景间复用，其耗时也复用。
+- `timing.csv` 测量 17 路处理时间，自研方法计入 6D 与校正两段，VQF 和 Fusion 计入逐帧输入变换与滤波。计时范围不含文件读取、参考评价或绘图。基线 6D 在同一试次的各场景间复用，其耗时也复用。
 
 ## 实测结果
 
@@ -39,19 +40,83 @@ $imu17Python = 'D:/Miniconda3/envs/imu17/python.exe'
 | 原始 6D | 13.60 / 32.72 | 12.43 / 27.37 | 12.43 / 27.37 |
 | 原始 9D | 28.21 / 154.87 | 27.15 / 42.11 | 31.53 / 52.74 |
 | 在线 VQF | 28.27 / 154.76 | 26.88 / 42.29 | 32.23 / 79.45 |
+| 在线 Fusion | 28.11 / 154.32 | 26.87 / 40.12 | 42.36 / 141.85 |
 | **自适应** | **18.14 / 38.19** | **20.41 / 37.64** | **20.41 / 37.64** |
+
+### 自适应机制消融
+
+| 方法 | 无注入 | 模长干扰中 | 等模长方向干扰中 |
+|---|---:|---:|---:|
+| 完整自适应 | 18.14 / 38.19 | 20.41 / 37.64 | 20.41 / 37.64 |
 | 仅模长 | 26.65 / 152.04 | 25.43 / 38.81 | 49.47 / 128.36 |
 | 仅方向 | 18.03 / 38.11 | 21.18 / 38.31 | 20.39 / 37.64 |
 | 立即恢复 | 18.17 / 38.23 | 20.37 / 37.62 | 20.37 / 37.62 |
 | 固定权重 | 26.55 / 152.04 | 26.50 / 39.58 | 50.38 / 128.36 |
 
 - 对受影响关节，与同窗口原始 9D 相比，自适应 Mean 在模长和等模长方向干扰中分别下降 **24.83%** 和 **35.26%**，结束后 4 秒分别下降 **32.22%** 和 **41.47%**。全部关节的干扰中 Mean 分别下降 29.70% 和 32.76%。绝对误差还包含原记录中的磁场与佩戴偏差，受控消融可进一步区分机制。
+- 在本次配置和数据下，Fusion 在等模长方向干扰中的受影响关节 Mean 为 42.36°，恢复期前 4 秒为 56.17°。`subject00_task_rep1` 种子 17 的恢复图显示 Fusion 误差在注入后半段上升。该图展示的是误差，未记录 Fusion 的内部拒绝和恢复状态，因此无法仅凭这条曲线确定内部状态何时切换。
 - 等模长方向扰动中，仅模长门控的 Mean 为 49.47°，加入方向门控后为 20.41°。模长扰动中，双门控比仅方向门控再减少约 0.77°。方向门控解释了这批片段中的主要收益。
 - 受扰 1 秒后，48 个受扰 IMU 场景分配中有 46 个在剩余干扰期的权重始终低于 0.01。两次手部模长场景偶尔仍有 0.18 以内的残余权重。恢复 4 秒时，以无注入同帧权重达到 0.8 的 42 个分配为比较集合，其中 40 个恢复到至少 0.8。其余分配里有 6 个的无注入对照本身也低于该阈值。
 - `subject00_task_rep1`、方向扰动、种子 17 的两颗受扰 IMU，权重从 0 在恢复首帧升到 0.017，1 秒后为 0.632，4 秒后为 0.982。立即恢复消融首帧跳到 1.0。恢复后 0.5 秒内的最大航向校正速率由 2.735°/s 降到 1.045°/s，体现了平滑恢复的作用。校正限速不限制人体实际转动。
 - 6D 在三个聚合比较中均有最低误差。留出受试者的方向扰动种子 42 中，自适应 Mean 比原始 9D 高 14.29%。这里观察到对磁干扰基线的提升和对部分片段的代价，无法据此断言具有普遍精度优势。
-- 单帧 17 路 Mean/P95 耗时为 6D 0.745/1.142 ms，9D 1.062/1.369 ms，在线 VQF 0.051/0.064 ms，自适应 0.869/1.281 ms。自适应约 1,151 帧/秒，较 60 Hz 的帧周期留有余量。渐进恢复的 1 秒时间常数属于算法响应时间。
+- 本次五方法复跑的单帧 17 路 Mean/P95 耗时为 6D 0.811/1.290 ms，9D 1.253/2.081 ms，在线 VQF 0.056/0.093 ms，在线 Fusion 0.058/0.090 ms，自适应 0.952/1.427 ms。渐进恢复的 1 秒时间常数属于算法响应时间。
 
 ## AI 辅助开发记录
 
-Codex 按 Ponytail 工作流复用任务 A 的标定、滤波和评分。用两项新增自检验证注入的可重复性、等模长角度、窗口外原样保留，以及受扰 IMU 独立降权和 4 秒后恢复。评价数据与算法输入在函数接口上分开，VQF 作为独立基线运行。
+Codex 按 Ponytail 工作流复用任务 A 的标定、滤波和评分。自检覆盖配对注入、等模长角度、窗口外数据、受扰 IMU 独立降权和恢复，以及 Fusion 的单位转换和已知转向。复跑后对比了 21 个场景的逐帧结果，核对注入记录和原有方法的误差及权重。
+
+## 改进试验 · 逐 IMU 航向参考
+
+旧版 `adaptive` 用同一个共同参考判断磁场方向是否异常，并计算航向修正量。新版 `adaptive_local_ref` 继续用共同参考做方向门控。对于静态期合格的 IMU，航向修正改用它自己的静态磁航向。这样，静态期就存在的固定方位差不会直接触发一次航向校正。共同参考和各路静态方向仍只用开头 5 秒的磁场和骨段安装标定估计。
+
+静态校准时，某路参考方向相对共同方向偏差达到 32°，或水平分量小于 0.1，则整次试验禁用该路的磁航向修正，保留 6D 姿态。这沿用原门控的零分边界与可观测性检查。运行中的方向门控、模长门控、权重恢复时间常数、航向限速和评分口径均沿用旧版。合格传感器仍可能保留静态时的小幅磁偏差。初始离群的 IMU 即使换到更干净的磁环境，也需要重做初始化才会用磁场。
+
+```powershell
+& $imu17Python -m imu17.task_b resources/sample_trials/mtwawinda/example_calibration_xsens data/cip/subject00_task_rep1 data/cip/subject01_task_rep1 --output outputs/task_b/experiments/local_heading
+& $imu17Python -m imu17.plot_task_b outputs/task_b/experiments/local_heading/subject00_task_rep1_direction_17.npz outputs/task_b/experiments/local_heading/recovery.png
+& $imu17Python -m imu17.task_b data/cip/subject02_task_rep1 --output outputs/task_b/experiments/local_heading_holdout
+```
+
+下表是实际复跑结果，格式为 Mean / P95（°）。无注入行统计全部关节，其余行统计受影响关节。原三试次仍用种子 17、42、91，与五方法实验的注入记录完全相同。新受试者使用 CIP 的 `subject02_task_rep1`，以同一固定配置运行三个种子，单独汇总。
+
+| 数据与时段 | 6D | 旧版共同参考 | 新版逐 IMU 参考 |
+|---|---:|---:|---:|
+| 原三试次 · 无注入 | 13.60 / 32.72 | 18.14 / 38.19 | 12.37 / 28.92 |
+| 原三试次 · 模长干扰中 | 12.43 / 27.37 | 20.41 / 37.64 | 12.62 / 24.80 |
+| 原三试次 · 方向干扰中 | 12.43 / 27.37 | 20.41 / 37.64 | 12.62 / 24.79 |
+| 原三试次 · 方向干扰后 4 秒 | 12.43 / 27.77 | 19.92 / 38.10 | 12.35 / 27.83 |
+| 新受试者 · 无注入 | 9.78 / 19.49 | 13.63 / 24.36 | 9.64 / 18.99 |
+| 新受试者 · 模长干扰中 | 9.44 / 19.41 | 13.00 / 23.42 | 8.98 / 15.74 |
+| 新受试者 · 方向干扰中 | 9.44 / 19.41 | 13.00 / 23.42 | 8.98 / 15.75 |
+| 新受试者 · 方向干扰后 4 秒 | 9.34 / 21.38 | 13.15 / 23.41 | 9.65 / 18.71 |
+
+原三试次无注入 Mean 相对旧版降低约 31.8%。在两类干扰期间，新版的 P95 均低于 6D，Mean 比 6D 高约 0.18°。新受试者在干扰中，Mean 和 P95 均低于旧版和 6D，恢复期 Mean 则比 6D 高约 0.32°。新受试者只验证了一条试次。两份 `pooled.csv` 和 `per_run.csv` 均保留全部基线和旧版消融。演示图中的 `Adaptive` 指逐 IMU 参考版，误差、磁权重和航向修正三幅图都使用该版本。
+
+## 恢复期诊断与进一步消融
+
+在 `subject02_task_rep1` 的三个方向扰动种子中，8 个受扰传感器场景中有 6 个在扰动结束首帧的目标权重直接回到 1，平滑权重约为 0.017。种子 42 的右手首帧方向误差为 13.37°、模长偏差为 24.56%，目标权重约 0.028，随后 4 秒内有 26.25% 的帧模长偏差达到或超过 25%。种子 91 的右脚首帧方向误差为 26.78°，目标权重约 0.203，随后 4 秒内目标权重一直大于 0。这两处读数分别反映模长门控和方向分偏低，未观察到方向门控持续卡在零权重的情况。
+
+- `adaptive_fast_recovery` 只把权重回升时间常数从 1 秒改为 0.5 秒。门限、降权速度和航向限速沿用逐 IMU 参考版。
+- `adaptive_recovery_probe` 保留 1 秒回升常数。仅当目标为零、模长已进入满分范围、三维方向误差在 32°–42° 且方向稳定时尝试修正。去掉估计器自己的累积航向修正后，磁方向还须距最近一次可信方向不超过 15°，相邻帧夹角折合不超过 30°/s，条件需保持 0.5 秒。试探方向必须同时朝共同和逐 IMU 航向参考靠近。反馈最多用正常限速的 15%，试探累计角度上限为 4°，常规门控重新开放后仍按原规则回升。
+
+同输入、同种子、同窗口复跑。诊断 NPZ 额外保存三维方向残差、模长相对误差、目标权重与逐帧试探修正量。运行中的两种改进均只用当前及历史 IMU 数据。subject02 的结果曾用于提出恢复问题，作为本轮诊断数据。
+
+```powershell
+& $imu17Python -m imu17.task_b resources/sample_trials/mtwawinda/example_calibration_xsens data/cip/subject00_task_rep1 data/cip/subject01_task_rep1 --output outputs/task_b/experiments/recovery
+& $imu17Python -m imu17.task_b data/cip/subject02_task_rep1 --output outputs/task_b/experiments/recovery_subject02
+& $imu17Python -m imu17.plot_task_b outputs/task_b/experiments/recovery_subject02/subject02_task_rep1_direction_42.npz outputs/task_b/experiments/recovery_subject02/right_hand_recovery.png --imu right_hand
+& $imu17Python -m imu17.plot_task_b outputs/task_b/experiments/recovery_subject02/subject02_task_rep1_direction_91.npz outputs/task_b/experiments/recovery_subject02/right_foot_recovery.png --imu right_foot
+```
+
+### 复跑结果
+
+共复跑 28 个场景。下表统计受影响关节在方向干扰结束后 4 秒内的 Mean / P95（°）。
+
+| 试次 | 逐 IMU 参考版，1 秒 | 加快回升，0.5 秒 | 小力度试用 |
+|---|---:|---:|---:|
+| 原三试次 | 12.353 / 27.832 | 12.348 / 27.888 | 12.353 / 27.832 |
+| subject02 | 9.653 / 18.711 | 9.770 / 19.575 | 9.653 / 18.711 |
+
+原三试次里快速回升仅使平均误差降低 0.005°，P95 略升，subject02 的两项误差都上升。小力度试用在 28 个真实数据场景中均未触发。原因之一是拟解决的「模长正常、方向残差长期卡在拒绝边界附近」没有同时满足试用条件。保留 1 秒回升的逐 IMU 参考版作为本项目推荐配置，两项新方案作为实验开关。
+
+用合成数据验证触发条件。若前期可信方向为 20°，随后 6D 航向漂移 14°，小力度修正可让原方向门控重新开放。90° 的持续假方向没有触发。若没有姿态漂移，磁场却持续偏转 14°，这组输入也能与最近的可信方向足够接近，试用在 4 秒内误修正了约 2.01°。4° 限额只适用于试探阶段。这个反例表明稳定性和接近历史值仍无法区分所有磁异常。

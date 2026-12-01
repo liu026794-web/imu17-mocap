@@ -8,6 +8,22 @@
 
 Human whole-body pose estimation using inertial sensor data.
 
+## 17 路 IMU 考核项目
+
+在本地打开项目后，可按下表找到每项任务的入口、报告和结果。
+
+| 任务 | 代码入口与相关模块 | 报告 | 本地结果 |
+|---|---|---|---|
+| A · 6D/9D 全身姿态 | [计算](imu17/task_a.py)、[骨架演示](imu17/show_task_a.py) | [任务 A](docs/task_a.md) | `outputs/task_a/` 的 `summary.csv`、骨架动画和 `report/pdf/task-a-report.pdf` |
+| B · 磁场抗干扰 | [计算](imu17/task_b.py)、[自适应航向](imu17/magnetic_heading.py)、[画图](imu17/plot_task_b.py) | [任务 B](docs/task_b.md) | `outputs/task_b/demo/` 的 `direction_17.png`，以及 `experiments/recovery/` 的完整对照 CSV |
+| C · 足部接触与骨盆轨迹 | [计算](imu17/task_c.py)、[足部约束](imu17/foot_contact.py)、[画图](imu17/plot_task_c.py) | [任务 C](docs/task_c.md) | `outputs/task_c/demo/` 的 `cip-root.png`、`vicon-foot.png` 和 `contact-demo.gif`，以及 `experiments/` 下的各版对照 |
+
+- `hipose/` 和 `examples/` 存放上游算法与官方示例，`resources/` 存放上游样例。
+- `data/cip/` 是三项任务共用的原始数据，`data/pyshoe/` 是 C 的足部验证数据，`data/downloads/` 存放原始下载和下载缓存。
+- `outputs/task_a/`、`outputs/task_b/`、`outputs/task_c/` 是命令的默认输出位置。`demo/` 存放现场演示结果，`experiments/` 存放各次对照。实验结果、报告及演示文件随仓库提交。`data/` 的本地原始数据和 `outputs/_work/` 的临时制作文件由 Git 忽略。
+- 提交版报告见 [`assessment-summary.pdf`](outputs/report/pdf/assessment-summary.pdf)，演示视频见 [`imu17-demo.mp4`](outputs/report/video/imu17-demo.mp4)。
+- 环境依赖见 [Windows 锁定文件](requirements-imu17-win.lock.txt)。答辩讲解和练习命令见 [答辩学习记录](docs/defense_study.md)。
+
 
 
 https://user-images.githubusercontent.com/794111/147855142-25f2cc08-d4f8-4aea-9510-814c9f388e3c.mp4

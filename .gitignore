@@ -132,7 +132,7 @@ dmypy.json
 # others
 .history/
 
-# Local CIP downloads and experiment artifacts
+# Local CIP downloads and temporary report/video build files
 /cip-example-trials.zip
 /data/
-/outputs/
+/outputs/_work/
