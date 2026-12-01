@@ -1,0 +1,500 @@
+[
+  {
+    "trial": "example_calibration_xsens",
+    "kind": "norm",
+    "seed": 17,
+    "start_frame": 485,
+    "stop_frame_exclusive": 1002,
+    "time_s": 8.083333333333334,
+    "duration_s": 8.616666666666667,
+    "imu_indices": [
+      2,
+      7
+    ],
+    "imu_names": [
+      "head",
+      "left_shoulder"
+    ],
+    "imu_serials": [
+      "00B45C29",
+      "00B45C25"
+    ],
+    "strength": [
+      1.820847964998563,
+      1.7289651781370612
+    ]
+  },
+  {
+    "trial": "example_calibration_xsens",
+    "kind": "direction",
+    "seed": 17,
+    "start_frame": 485,
+    "stop_frame_exclusive": 1002,
+    "time_s": 8.083333333333334,
+    "duration_s": 8.616666666666667,
+    "imu_indices": [
+      2,
+      7
+    ],
+    "imu_names": [
+      "head",
+      "left_shoulder"
+    ],
+    "imu_serials": [
+      "00B45C29",
+      "00B45C25"
+    ],
+    "strength": [
+      94.72319766657085,
+      88.59767854247073
+    ]
+  },
+  {
+    "trial": "example_calibration_xsens",
+    "kind": "norm",
+    "seed": 42,
+    "start_frame": 627,
+    "stop_frame_exclusive": 953,
+    "time_s": 10.45,
+    "duration_s": 5.433333333333334,
+    "imu_indices": [
+      6,
+      14,
+      15
+    ],
+    "imu_names": [
+      "right_hand",
+      "left_upper_leg",
+      "left_lower_leg"
+    ],
+    "imu_serials": [
+      "00B45C23",
+      "00B45C2C",
+      "00B45C33"
+    ],
+    "strength": [
+      1.6565064087325898,
+      2.185373410982054,
+      2.056683821194212
+    ]
+  },
+  {
+    "trial": "example_calibration_xsens",
+    "kind": "direction",
+    "seed": 42,
+    "start_frame": 627,
+    "stop_frame_exclusive": 953,
+    "time_s": 10.45,
+    "duration_s": 5.433333333333334,
+    "imu_indices": [
+      6,
+      14,
+      15
+    ],
+    "imu_names": [
+      "right_hand",
+      "left_upper_leg",
+      "left_lower_leg"
+    ],
+    "imu_serials": [
+      "00B45C23",
+      "00B45C2C",
+      "00B45C33"
+    ],
+    "strength": [
+      83.76709391550598,
+      119.02489406547024,
+      110.44558807961411
+    ]
+  },
+  {
+    "trial": "example_calibration_xsens",
+    "kind": "norm",
+    "seed": 91,
+    "start_frame": 442,
+    "stop_frame_exclusive": 958,
+    "time_s": 7.366666666666666,
+    "duration_s": 8.6,
+    "imu_indices": [
+      1,
+      13,
+      16
+    ],
+    "imu_names": [
+      "stern",
+      "right_foot",
+      "left_foot"
+    ],
+    "imu_serials": [
+      "00B45C2A",
+      "00B45C24",
+      "00B45C31"
+    ],
+    "strength": [
+      2.100912368088541,
+      2.142769169410303,
+      1.7705423781879022
+    ]
+  },
+  {
+    "trial": "example_calibration_xsens",
+    "kind": "direction",
+    "seed": 91,
+    "start_frame": 442,
+    "stop_frame_exclusive": 958,
+    "time_s": 7.366666666666666,
+    "duration_s": 8.6,
+    "imu_indices": [
+      1,
+      13,
+      16
+    ],
+    "imu_names": [
+      "stern",
+      "right_foot",
+      "left_foot"
+    ],
+    "imu_serials": [
+      "00B45C2A",
+      "00B45C24",
+      "00B45C31"
+    ],
+    "strength": [
+      113.3941578725694,
+      116.1846112940202,
+      91.36949187919348
+    ]
+  },
+  {
+    "trial": "subject00_task_rep1",
+    "kind": "norm",
+    "seed": 17,
+    "start_frame": 3109,
+    "stop_frame_exclusive": 3854,
+    "time_s": 51.81666666666667,
+    "duration_s": 12.416666666666666,
+    "imu_indices": [
+      2,
+      7
+    ],
+    "imu_names": [
+      "head",
+      "left_shoulder"
+    ],
+    "imu_serials": [
+      "00B45C29",
+      "00B45C25"
+    ],
+    "strength": [
+      1.820847964998563,
+      1.7289651781370612
+    ]
+  },
+  {
+    "trial": "subject00_task_rep1",
+    "kind": "direction",
+    "seed": 17,
+    "start_frame": 3109,
+    "stop_frame_exclusive": 3854,
+    "time_s": 51.81666666666667,
+    "duration_s": 12.416666666666666,
+    "imu_indices": [
+      2,
+      7
+    ],
+    "imu_names": [
+      "head",
+      "left_shoulder"
+    ],
+    "imu_serials": [
+      "00B45C29",
+      "00B45C25"
+    ],
+    "strength": [
+      94.72319766657085,
+      88.59767854247073
+    ]
+  },
+  {
+    "trial": "subject00_task_rep1",
+    "kind": "norm",
+    "seed": 42,
+    "start_frame": 3186,
+    "stop_frame_exclusive": 3539,
+    "time_s": 53.1,
+    "duration_s": 5.883333333333334,
+    "imu_indices": [
+      6,
+      14,
+      15
+    ],
+    "imu_names": [
+      "right_hand",
+      "left_upper_leg",
+      "left_lower_leg"
+    ],
+    "imu_serials": [
+      "00B45C23",
+      "00B45C2C",
+      "00B45C33"
+    ],
+    "strength": [
+      1.6565064087325898,
+      2.185373410982054,
+      2.056683821194212
+    ]
+  },
+  {
+    "trial": "subject00_task_rep1",
+    "kind": "direction",
+    "seed": 42,
+    "start_frame": 3186,
+    "stop_frame_exclusive": 3539,
+    "time_s": 53.1,
+    "duration_s": 5.883333333333334,
+    "imu_indices": [
+      6,
+      14,
+      15
+    ],
+    "imu_names": [
+      "right_hand",
+      "left_upper_leg",
+      "left_lower_leg"
+    ],
+    "imu_serials": [
+      "00B45C23",
+      "00B45C2C",
+      "00B45C33"
+    ],
+    "strength": [
+      83.76709391550598,
+      119.02489406547024,
+      110.44558807961411
+    ]
+  },
+  {
+    "trial": "subject00_task_rep1",
+    "kind": "norm",
+    "seed": 91,
+    "start_frame": 1321,
+    "stop_frame_exclusive": 2062,
+    "time_s": 22.016666666666666,
+    "duration_s": 12.35,
+    "imu_indices": [
+      1,
+      13,
+      16
+    ],
+    "imu_names": [
+      "stern",
+      "right_foot",
+      "left_foot"
+    ],
+    "imu_serials": [
+      "00B45C2A",
+      "00B45C24",
+      "00B45C31"
+    ],
+    "strength": [
+      2.100912368088541,
+      2.142769169410303,
+      1.7705423781879022
+    ]
+  },
+  {
+    "trial": "subject00_task_rep1",
+    "kind": "direction",
+    "seed": 91,
+    "start_frame": 1321,
+    "stop_frame_exclusive": 2062,
+    "time_s": 22.016666666666666,
+    "duration_s": 12.35,
+    "imu_indices": [
+      1,
+      13,
+      16
+    ],
+    "imu_names": [
+      "stern",
+      "right_foot",
+      "left_foot"
+    ],
+    "imu_serials": [
+      "00B45C2A",
+      "00B45C24",
+      "00B45C31"
+    ],
+    "strength": [
+      113.3941578725694,
+      116.1846112940202,
+      91.36949187919348
+    ]
+  },
+  {
+    "trial": "subject01_task_rep1",
+    "kind": "norm",
+    "seed": 17,
+    "start_frame": 2372,
+    "stop_frame_exclusive": 3117,
+    "time_s": 39.53333333333333,
+    "duration_s": 12.416666666666666,
+    "imu_indices": [
+      2,
+      7
+    ],
+    "imu_names": [
+      "head",
+      "left_shoulder"
+    ],
+    "imu_serials": [
+      "00B45C29",
+      "00B45C25"
+    ],
+    "strength": [
+      1.820847964998563,
+      1.7289651781370612
+    ]
+  },
+  {
+    "trial": "subject01_task_rep1",
+    "kind": "direction",
+    "seed": 17,
+    "start_frame": 2372,
+    "stop_frame_exclusive": 3117,
+    "time_s": 39.53333333333333,
+    "duration_s": 12.416666666666666,
+    "imu_indices": [
+      2,
+      7
+    ],
+    "imu_names": [
+      "head",
+      "left_shoulder"
+    ],
+    "imu_serials": [
+      "00B45C29",
+      "00B45C25"
+    ],
+    "strength": [
+      94.72319766657085,
+      88.59767854247073
+    ]
+  },
+  {
+    "trial": "subject01_task_rep1",
+    "kind": "norm",
+    "seed": 42,
+    "start_frame": 2511,
+    "stop_frame_exclusive": 2864,
+    "time_s": 41.85,
+    "duration_s": 5.883333333333334,
+    "imu_indices": [
+      6,
+      14,
+      15
+    ],
+    "imu_names": [
+      "right_hand",
+      "left_upper_leg",
+      "left_lower_leg"
+    ],
+    "imu_serials": [
+      "00B45C23",
+      "00B45C2C",
+      "00B45C33"
+    ],
+    "strength": [
+      1.6565064087325898,
+      2.185373410982054,
+      2.056683821194212
+    ]
+  },
+  {
+    "trial": "subject01_task_rep1",
+    "kind": "direction",
+    "seed": 42,
+    "start_frame": 2511,
+    "stop_frame_exclusive": 2864,
+    "time_s": 41.85,
+    "duration_s": 5.883333333333334,
+    "imu_indices": [
+      6,
+      14,
+      15
+    ],
+    "imu_names": [
+      "right_hand",
+      "left_upper_leg",
+      "left_lower_leg"
+    ],
+    "imu_serials": [
+      "00B45C23",
+      "00B45C2C",
+      "00B45C33"
+    ],
+    "strength": [
+      83.76709391550598,
+      119.02489406547024,
+      110.44558807961411
+    ]
+  },
+  {
+    "trial": "subject01_task_rep1",
+    "kind": "norm",
+    "seed": 91,
+    "start_frame": 1075,
+    "stop_frame_exclusive": 1816,
+    "time_s": 17.916666666666668,
+    "duration_s": 12.35,
+    "imu_indices": [
+      1,
+      13,
+      16
+    ],
+    "imu_names": [
+      "stern",
+      "right_foot",
+      "left_foot"
+    ],
+    "imu_serials": [
+      "00B45C2A",
+      "00B45C24",
+      "00B45C31"
+    ],
+    "strength": [
+      2.100912368088541,
+      2.142769169410303,
+      1.7705423781879022
+    ]
+  },
+  {
+    "trial": "subject01_task_rep1",
+    "kind": "direction",
+    "seed": 91,
+    "start_frame": 1075,
+    "stop_frame_exclusive": 1816,
+    "time_s": 17.916666666666668,
+    "duration_s": 12.35,
+    "imu_indices": [
+      1,
+      13,
+      16
+    ],
+    "imu_names": [
+      "stern",
+      "right_foot",
+      "left_foot"
+    ],
+    "imu_serials": [
+      "00B45C2A",
+      "00B45C24",
+      "00B45C31"
+    ],
+    "strength": [
+      113.3941578725694,
+      116.1846112940202,
+      91.36949187919348
+    ]
+  }
+]
