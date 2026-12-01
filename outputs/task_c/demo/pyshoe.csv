@@ -1,0 +1,3 @@
+trial,mode,frames,contact_fraction,alignment_index,foot_xy_rmse_m,foot_xyz_rmse_m,foot_endpoint_xy_m,optical_stance_samples,slip_mean_cm_s,reference_still_samples,detected_still_samples,reference_moving_samples,locked_moving_samples
+2017-11-22-11-22-03,free,6490,0.3926040061633282,728,1.6251191247188372,12.674447849696657,3.9878871798320685,2823,30.770235823505683,2851,2466,3094,0
+2017-11-22-11-22-03,zupt,6490,0.3926040061633282,728,0.19813265942580927,0.70614639198569,0.07934900019812163,2823,6.983296471183024,2851,2466,3094,0
